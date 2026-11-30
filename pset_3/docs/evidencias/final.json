@@ -1,0 +1,38 @@
+[
+  {
+    "alias": "champion",
+    "name": "boosting",
+    "run_id": "ddab612eec3843a3a8dabf1a98ad126d",
+    "source_run_id": "10397bb8eb57403487210d627f957fbe",
+    "version": "1",
+    "decision_threshold": 0.33,
+    "test_ap": 0.5191571150138861,
+    "test_cost": 0.33185357962454387,
+    "test_brier": 0.1412830435009777,
+    "test_precision": 0.5284070327955641,
+    "test_recall": 0.4583444108761329,
+    "inference_seconds": 0.43941916699986905,
+    "inference_ms_per_row": 0.0023616179494476133,
+    "cv_ap_mean": 0.4016799080380976,
+    "cv_ap_std": 0.12334978157348747,
+    "train_seconds": 3.074032749980688
+  },
+  {
+    "alias": "challenger",
+    "name": "forest",
+    "run_id": "633e1e0367a64deb9b907871898d901a",
+    "source_run_id": "3ec60cefa8f34a6dbe8e31d520593eec",
+    "version": "2",
+    "decision_threshold": 0.42,
+    "test_ap": 0.4897224420793118,
+    "test_cost": 0.3470147849968022,
+    "test_brier": 0.14503864287607254,
+    "test_precision": 0.5521773669386871,
+    "test_recall": 0.369595166163142,
+    "inference_seconds": 0.9233075420488603,
+    "inference_ms_per_row": 0.004962231572760674,
+    "cv_ap_mean": 0.40234321197462164,
+    "cv_ap_std": 0.08721418019626222,
+    "train_seconds": 10.54413629201008
+  }
+]

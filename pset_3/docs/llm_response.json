@@ -1,0 +1,122 @@
+[
+  {
+    "case_id": 0,
+    "probability": 0.19
+  },
+  {
+    "case_id": 1,
+    "probability": 0.32
+  },
+  {
+    "case_id": 2,
+    "probability": 0.15
+  },
+  {
+    "case_id": 3,
+    "probability": 0.31
+  },
+  {
+    "case_id": 4,
+    "probability": 0.24
+  },
+  {
+    "case_id": 5,
+    "probability": 0.43
+  },
+  {
+    "case_id": 6,
+    "probability": 0.47
+  },
+  {
+    "case_id": 7,
+    "probability": 0.15
+  },
+  {
+    "case_id": 8,
+    "probability": 0.21
+  },
+  {
+    "case_id": 9,
+    "probability": 0.56
+  },
+  {
+    "case_id": 10,
+    "probability": 0.27
+  },
+  {
+    "case_id": 11,
+    "probability": 0.63
+  },
+  {
+    "case_id": 12,
+    "probability": 0.42
+  },
+  {
+    "case_id": 13,
+    "probability": 0.21
+  },
+  {
+    "case_id": 14,
+    "probability": 0.22
+  },
+  {
+    "case_id": 15,
+    "probability": 0.27
+  },
+  {
+    "case_id": 16,
+    "probability": 0.19
+  },
+  {
+    "case_id": 17,
+    "probability": 0.19
+  },
+  {
+    "case_id": 18,
+    "probability": 0.29
+  },
+  {
+    "case_id": 19,
+    "probability": 0.2
+  },
+  {
+    "case_id": 20,
+    "probability": 0.15
+  },
+  {
+    "case_id": 21,
+    "probability": 0.46
+  },
+  {
+    "case_id": 22,
+    "probability": 0.26
+  },
+  {
+    "case_id": 23,
+    "probability": 0.16
+  },
+  {
+    "case_id": 24,
+    "probability": 0.2
+  },
+  {
+    "case_id": 25,
+    "probability": 0.61
+  },
+  {
+    "case_id": 26,
+    "probability": 0.35
+  },
+  {
+    "case_id": 27,
+    "probability": 0.48
+  },
+  {
+    "case_id": 28,
+    "probability": 0.15
+  },
+  {
+    "case_id": 29,
+    "probability": 0.34
+  }
+]

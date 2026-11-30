@@ -1,0 +1,4 @@
+hallazgo,evidencia,consecuencia
+Desbalance,Positivos: 19.72%,AP y coste de errores.
+Cobertura deportiva incompleta,MINUTOS_180D ausente: 68.32%,No sustituir ausencia por cero; imputar dentro del fold y conservar indicadores de cobertura.
+Historial de valor,Spearman LOG_RET_12M: -0.228; EDAD: 0.291,Conservar tendencia y edad; comparar modelos no lineales.

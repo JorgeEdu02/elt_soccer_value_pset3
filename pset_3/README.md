@@ -8,29 +8,85 @@ El pipeline del PSet 2 (Kestra, dbt, Spark) publica `FOOTBALL.GOLD.OBT_FOOTBALL_
 
 Para acceder a Snowflake desde el pipeline original, consultar el README de la raíz del repositorio. Configurar en el `.env` de la raíz `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_PASSWORD`, `SNOWFLAKE_ROLE`, `SNOWFLAKE_WAREHOUSE`, `SNOWFLAKE_DATABASE=FOOTBALL` y los esquemas `BRONZE`, `SILVER`, `GOLD`. Ejecutar el flujo de fútbol de Kestra según el README original; comprobar `GOLD.OBT_FOOTBALL_EVENTS`. El código de modelado no usa estas credenciales ni genera el CSV desde la OBT. No subir `.env`, claves ni contraseñas.
 
-## Reproducir en una instalación nueva
+## Obtener y verificar el dataset exacto
 
-Desde la raíz del repositorio:
+Requisitos: Git, Git LFS y Python 3.11. En macOS, si falta Git LFS, ejecutar `brew install git-lfs`; en Linux instalar el paquete `git-lfs` de la distribución. El CSV original tiene 356.542.248 bytes. El puntero de Git LFS está en el commit fijo indicado abajo; no usar un CSV de otra versión ni el puntero de texto de 134 bytes.
+
+Desde la raíz del repositorio de entrega, entrar en `pset_3/`. Si ya se dispone del CSV, colocarlo en `data/08_dataset_modelo.csv` y ejecutar únicamente la verificación final. Si no se dispone de él, usar el siguiente bloque (macOS/Linux, shell compatible con POSIX). Descarga solo el objeto LFS necesario, en un directorio temporal, y no cambia ningún remoto del repositorio de entrega.
 
 ```bash
 cd pset_3
-mkdir -p data
-cp ~/Downloads/08_dataset_modelo.csv data/
-cp .env.example .env
+(
+  set -e
+  mkdir -p data
+  if [ -e data/08_dataset_modelo.csv ]; then
+    echo 'Dataset already present; verify its hash below.'
+  else
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    GIT_LFS_SKIP_SMUDGE=1 git clone --no-checkout https://github.com/iCebka/pset-3-test.git "$tmp/source"
+    git -C "$tmp/source" lfs install --local
+    GIT_LFS_SKIP_SMUDGE=1 git -C "$tmp/source" checkout --detach 0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4
+    git -C "$tmp/source" lfs pull --include='data/processed/08_dataset_modelo.csv' --exclude='' origin
+    python3.11 - "$tmp/source/data/processed/08_dataset_modelo.csv" <<'PY'
+import hashlib, sys
+with open(sys.argv[1], 'rb') as f:
+    actual = hashlib.file_digest(f, 'sha256').hexdigest()
+if actual != '6194c733714b67272391f60b03bbaea19dbc6f1b65299cdccdac9e853e15ebd0':
+    raise SystemExit('Dataset SHA-256 mismatch: ' + actual)
+print('SHA-256 OK:', actual)
+PY
+    cp "$tmp/source/data/processed/08_dataset_modelo.csv" data/
+  fi
+)
+```
+
+Verificar el archivo local desde `pset_3/` antes de ejecutar cualquier notebook:
+
+```bash
+python3.11 - <<'PY'
+import hashlib
+with open('data/08_dataset_modelo.csv', 'rb') as f:
+    actual = hashlib.file_digest(f, 'sha256').hexdigest()
+if actual != '6194c733714b67272391f60b03bbaea19dbc6f1b65299cdccdac9e853e15ebd0':
+    raise SystemExit('Dataset SHA-256 mismatch: ' + actual)
+print('SHA-256 OK:', actual)
+PY
+```
+
+Si Git LFS devuelve un error de cuota, permisos o descarga, solicitar al equipo el CSV exacto y verificarlo con el mismo comando. El puntero LFS y su hash están comprobados; la descarga efectiva depende de la disponibilidad del objeto remoto. No añadir `data/` a Git ni sustituir el dataset sin iniciar un experimento nuevo.
+
+### Referencias de origen (commit fijo)
+
+Repositorio del equipo: [`iCebka/pset-3-test@0d9fa52`](https://github.com/iCebka/pset-3-test/tree/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4).
+
+- [Puntero del CSV 08](https://github.com/iCebka/pset-3-test/blob/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4/data/processed/08_dataset_modelo.csv) y [decisiones del equipo](https://github.com/iCebka/pset-3-test/blob/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4/docs/00_decisiones.md).
+- [Construcción del target](https://github.com/iCebka/pset-3-test/blob/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4/scripts/04_dataset_objetivo.py), [dataset base desde Gold](https://github.com/iCebka/pset-3-test/blob/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4/scripts/05_dataset_base.py) y [ventanas temporales](https://github.com/iCebka/pset-3-test/blob/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4/src/features.py).
+- [Ingeniería de features](https://github.com/iCebka/pset-3-test/blob/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4/src/ingenieria.py), [materialización de derivadas](https://github.com/iCebka/pset-3-test/blob/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4/scripts/07_ingenieria_features.py) y [selección del CSV](https://github.com/iCebka/pset-3-test/blob/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4/scripts/08_seleccion_features.py).
+- [Protocolo temporal del equipo](https://github.com/iCebka/pset-3-test/blob/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4/docs/09_pipeline_validacion.md), [baseline original](https://github.com/iCebka/pset-3-test/blob/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4/src/baselines.py) y [métricas de negocio](https://github.com/iCebka/pset-3-test/blob/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4/src/metricas.py).
+
+Estas referencias describen la procedencia y las decisiones del equipo; no sustituyen el protocolo de entrenamiento propio ni prueban la regeneración exacta desde Snowflake. Los dos protocolos tienen particiones, features y métricas primarias distintas. Las reservas de independencia del hold-out se conservan.
+
+## Reproducir en una instalación nueva
+
+Desde `pset_3/`, después de verificar el CSV, en un entorno nuevo (no ejecutar sobre el entorno experimental existente):
+
+```bash
+cp -n .env.example .env
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m pip install 'pyarrow<19'
 python -m pip check
 python -m ipykernel install --user --name pset3 --display-name 'Python (PSet 3)'
-docker compose up -d
-curl http://127.0.0.1:5000/health
-git rev-parse HEAD
 python -m pytest tests
+git rev-parse HEAD
+docker compose up -d
+# Repeat the health check if the server is still starting.
+curl -f http://127.0.0.1:5000/health
 python -m jupyterlab
 ```
 
-La instalación de PyArrow inferior a 19 corrige la advertencia del conector Snowflake; el entorno experimental original usó PyArrow 19.0.1. Para reproducir exactamente su entorno, conservar las versiones de `requirements.txt`; el conector no se usa en la ruta CSV. La interfaz de MLflow está en http://127.0.0.1:5000. Backend SQLite y artefactos persisten en el volumen `mlflow-data`; no usar `docker compose down -v` para conservar las corridas. El experimento original es `elt_soccer_value_csv30`; sus 105 corridas incluyen 2 fallidas por Git.
+El entorno de modelado utiliza PyArrow 19.0.1, compatible con MLflow 2.22.0 (PyArrow >=4,<20). Se retiró de `requirements.txt` el conector Snowflake 3.15.0, que no interviene en la ruta CSV y puede advertir sobre PyArrow >=19. Para extraer datos de Snowflake, usar el entorno separado del pipeline ELT descrito en el README raíz; no mezclar sus dependencias con las del PSet 3. Se mantienen las versiones fijadas de las demás dependencias directas; no constituyen un lockfile de todas las transitivas. Comprobar `pip check` y las pruebas unitarias antes de ejecutar notebooks. No reinstalar ni modificar el entorno que conserva los modelos originales. La interfaz de MLflow está en http://127.0.0.1:5000. Backend SQLite y artefactos persisten en el volumen `mlflow-data`; no usar `docker compose down -v` para conservar las corridas. El experimento original es `elt_soccer_value_csv30`; sus 105 corridas incluyen 2 fallidas por Git.
 
 Configurar `.env` local con `DATASET_PATH=data/08_dataset_modelo.csv`, `SNAPSHOT_CUTOFF=2026-06-12`, `SNOWFLAKE_DATABASE=FOOTBALL`, `COST_FN=2`, `COST_FP=1`, `MLFLOW_TRACKING_URI=http://127.0.0.1:5000`. No cambiar estos valores para reproducir la ejecución de referencia. Los costos son provisionales, no monetarios.
 

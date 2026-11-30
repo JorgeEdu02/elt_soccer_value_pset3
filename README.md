@@ -4,6 +4,18 @@ Este proyecto prepara datos de fútbol para un futuro modelo de cambios en el va
 
 El [dataset](https://github.com/dcaribou/transfermarkt-datasets) contiene valoraciones históricas, participaciones de jugadores en partidos, acciones de partido y transferencias. El cálculo de variables mediante ventanas temporales, la definición de la variable objetivo y el entrenamiento del modelo corresponden a la siguiente etapa del proyecto.
 
+## PSet 3 — Experimentación y selección del modelo
+
+La etapa de modelado y su entrega están en [pset_3/README.md](pset_3/README.md). Esta sección del repositorio documenta el experimento de clasificación de riesgo de depreciación, independiente de la ejecución ELT del PSet 2 descrita más abajo.
+
+- [Informe técnico PSet 3](pset_3/docs/PSet3_memo_silva_santellan_almeida_torres.pdf)
+- [Instrucciones de instalación, dataset y reproducción](pset_3/README.md)
+- [Notebooks ejecutados](pset_3/notebooks/)
+- [Corridas de MLflow](pset_3/docs/corridas.csv) y [capturas](pset_3/docs/evidencias/)
+- [Trazabilidad y auditoría complementaria](pset_3/docs/integracion/trazabilidad_y_limitaciones.md)
+
+## PSet 2 — Pipeline ELT
+
 - [Arquitectura](#arquitectura)
 - [Ejecutar el pipeline](#ejecutar-el-pipeline)
 - [Ejecutar dbt o Spark por separado](#ejecutar-dbt-o-spark-por-separado)

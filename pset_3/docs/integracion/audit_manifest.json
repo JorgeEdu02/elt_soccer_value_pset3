@@ -1,0 +1,17 @@
+{
+  "upstream": "https://github.com/iCebka/pset-3-test/tree/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4",
+  "source_csv_sha256": "6194c733714b67272391f60b03bbaea19dbc6f1b65299cdccdac9e853e15ebd0",
+  "holdout_start": "2020-12-28",
+  "holdout_rows": 186067,
+  "train_rows": 244069,
+  "model_runs": {
+    "champion": "ddab612eec3843a3a8dabf1a98ad126d",
+    "challenger": "633e1e0367a64deb9b907871898d901a"
+  },
+  "interpretation": "Post hoc metrics on previously evaluated holdout; no model or threshold selection. Importance on training only.",
+  "upstream_selection_cutoff": "2023-07-01",
+  "caveat": "Upstream feature selection used development data overlapping this holdout and CV; independence not established.",
+  "tie_break": "Stable date/player ordering; no labels used",
+  "importance_sample": 3000,
+  "importance_repeats": 3
+}

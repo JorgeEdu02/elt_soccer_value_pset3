@@ -4,7 +4,7 @@ Clasificación binaria: caída del valor de mercado de al menos 30 % a 12 meses.
 
 ## Fuente y requisitos
 
-El pipeline del PSet 2 (Kestra, dbt, Spark) publica `FOOTBALL.GOLD.OBT_FOOTBALL_EVENTS` en Snowflake. Esta versión del PSet 3 usa el CSV derivado `08_dataset_modelo.csv` entregado por el equipo, no una extracción directa de Snowflake. Se necesita el CSV exacto (SHA-256 `6194c733714b67272391f60b03bbaea19dbc6f1b65299cdccdac9e853e15ebd0`), Python 3.11, Docker Compose y Git. El manifiesto y los resultados de referencia están en `docs/evidencias/`. El SQL/notebook original de construcción de las ventanas del CSV y su fecha de extracción aún deben incorporarse para reproducir desde la OBT.
+El pipeline del PSet 2 (Kestra, dbt, Spark) publica `FOOTBALL.GOLD.OBT_FOOTBALL_EVENTS` en Snowflake. Esta versión del PSet 3 usa el CSV derivado `08_dataset_modelo.csv` entregado por el equipo, no una extracción directa de Snowflake. Se necesita el CSV exacto (SHA-256 `6194c733714b67272391f60b03bbaea19dbc6f1b65299cdccdac9e853e15ebd0`), Python 3.11, Docker Compose y Git. El manifiesto y los resultados de referencia están en `docs/evidencias/`. La procedencia del CSV se documenta en [trazabilidad_y_limitaciones.md](docs/integracion/trazabilidad_y_limitaciones.md): código de origen en [pset-3-test](https://github.com/iCebka/pset-3-test/tree/0d9fa5227e2e3a4ad26bb392636c2cd2b2da07e4), con puntero Git LFS del mismo SHA-256. La OBT de modelado se construye desde exportaciones Gold, no directamente desde la OBT de eventos. No se ha verificado la fecha de extracción ni regenerado el CSV desde Snowflake.
 
 Para acceder a Snowflake desde el pipeline original, consultar el README de la raíz del repositorio. Configurar en el `.env` de la raíz `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_PASSWORD`, `SNOWFLAKE_ROLE`, `SNOWFLAKE_WAREHOUSE`, `SNOWFLAKE_DATABASE=FOOTBALL` y los esquemas `BRONZE`, `SILVER`, `GOLD`. Ejecutar el flujo de fútbol de Kestra según el README original; comprobar `GOLD.OBT_FOOTBALL_EVENTS`. El código de modelado no usa estas credenciales ni genera el CSV desde la OBT. No subir `.env`, claves ni contraseñas.
 
@@ -58,6 +58,19 @@ En una instalación nueva, ejecutar en orden con Restart Kernel and Run All Cell
 - `06_verificacion.ipynb` reproduce AP a tolerancia 1e-12 desde `models:/elt_soccer_value-modelo@champion`. La carga sklearn no garantiza que la firma pyfunc acepte entradas con nulos. Para el despliegue verificar esquema y usar `predict_proba` y el umbral registrado; `pyfunc.predict` del artefacto actual devuelve clases del estimador, no las probabilidades con el umbral de negocio.
 - `docs/corridas.csv` exportado con `mlflow.search_runs`; el informe y capturas documentan la ejecución original.
 
+## Auditoría complementaria sin reentrenamiento
+
+El análisis posterior conserva champion v1 y challenger v2, sus umbrales, los 105 runs y el protocolo original. Con el CSV, cache y volumen originales disponibles, ejecutar desde `pset_3/`:
+
+```bash
+docker compose start mlflow
+python auditoria_pset3.py
+```
+
+El script verifica hash, split, alias y AP original; evalúa la regla PSet1 por fold y calcula ROC-AUC, cobertura monetaria a igual número de alertas e importancia descriptiva en train. Escribe los resultados en `docs/integracion/`. No ajusta candidatos, no crea corridas ni altera el registro. La evaluación económica es posterior sobre un hold-out ya consultado; no es una nueva prueba independiente. Ver anexos E y F del memo.
+
+Resultados: baseline PSet1 AP CV 0.280030; ROC-AUC de prueba 0.645767 (baseline), 0.772975 (champion), 0.756484 (challenger). Cobertura monetaria a 41.054 alertas: 43,42%, 53,04%, 50,78%, respectivamente. No equivale a ahorro real. La métrica primaria del equipo era ROC-AUC; AP y costo 2:1 permanecen como criterios históricos de esta campaña, no como decisiones aprobadas del PSet1.
+
 ## Limitaciones pendientes
 
-Confirmar SQL de origen y disponibilidad histórica de las features, definición y costos del PSet 1 y contrato de inferencia con valores faltantes. Se evaluaron cinco familias clásicas, y GPT-6.2 mediante prompting sobre 30 observaciones: AP 0.560853, no comparable con la CV completa. Si la rúbrica exige un modelo fundacional como candidato con el mismo protocolo, ese requisito no está satisfecho por el ensayo separado. No afirmar que el modelo está listo para producción sin cerrar estas validaciones.
+La selección supervisada de features de origen usó desarrollo anterior a julio de 2023, con solapamiento del hold-out propio y CV. No se afirma independencia total. Falta verificar la extracción exacta de Snowflake, la asociación histórica de COMPETITION_ID y la disponibilidad real de las entradas. La prueba pyfunc con 20 casos con nulos opcionales pasó; no cubre nulos en enteros requeridos. Se evaluaron cinco familias clásicas, y GPT-6.2 mediante prompting sobre 30 observaciones: AP 0.560853, no comparable con la CV completa. Si la rúbrica exige un modelo fundacional como candidato con el mismo protocolo, ese requisito no está satisfecho por el ensayo separado. No afirmar que el modelo está listo para producción sin cerrar estas validaciones.
